@@ -565,11 +565,25 @@
       if (state.prio !== 'ALL' && prioCode(item.prioritas) !== state.prio) return false;
       return true;
     }).length;
-    document.getElementById('tab-detail-count').textContent = count;
+    const detailCountEl = document.getElementById('tab-detail-count');
+    if (detailCountEl) detailCountEl.textContent = count;
+    const detailBtn = document.querySelector('.side-nav-item[data-tab="detail"]');
+    if (detailBtn) detailBtn.dataset.tip = `Detail Kebutuhan · ${count} item`;
+
     const totalDone = D.renaksi.filter((r) => (state.renaksiStatus[r.kode] || r.status) === 'Selesai').length;
     const renNav = document.getElementById('nav-renaksi-count');
     if (renNav) renNav.textContent = `${totalDone}/${D.renaksi.length}`;
+    const renBtn = document.querySelector('.side-nav-item[data-tab="renaksi"]');
+    if (renBtn) renBtn.dataset.tip = `Program & Renaksi · ${totalDone}/${D.renaksi.length} Selesai`;
   };
+
+  // Sidebar icon rail tooltips
+  document.querySelectorAll('.side-nav-item[data-tip]').forEach((btn) => {
+    btn.addEventListener('mouseenter', (e) => {
+      showTip(e, `<strong>${esc(btn.dataset.tip)}</strong>`);
+    });
+    btn.addEventListener('mouseleave', hideTip);
+  });
 
   const render = () => {
     renderFilterBanner();
