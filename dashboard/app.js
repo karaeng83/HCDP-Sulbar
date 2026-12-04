@@ -767,6 +767,156 @@
   document.getElementById('btn-close-modal').addEventListener('click', () => modal.classList.add('hidden'));
   modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.add('hidden'); });
 
+  // Malaqbi AI Assistant (Gemini)
+  const malaqbiFab = document.getElementById('malaqbi-fab');
+  const malaqbiPanel = document.getElementById('malaqbi-panel');
+  const malaqbiMsgs = document.getElementById('malaqbi-messages');
+  const malaqbiForm = document.getElementById('malaqbi-form');
+  const malaqbiInput = document.getElementById('malaqbi-input');
+  const malaqbiSend = document.getElementById('malaqbi-send');
+  const malaqbiKeyBox = document.getElementById('malaqbi-key-box');
+  const malaqbiKeyInput = document.getElementById('malaqbi-key-input');
+
+  const getGeminiKey = () =>
+    (window.MALAQBI_CONFIG && window.MALAQBI_CONFIG.apiKey) ||
+    localStorage.getItem('malaqbi_gemini_key') ||
+    '';
+
+  const malaqbiHistory = [];
+
+  const appendMalaqbiMsg = (role, text, isError = false) => {
+    const div = document.createElement('div');
+    div.className = `m-msg ${role === 'user' ? 'm-msg-user' : 'm-msg-ai'}${isError ? ' m-msg-err' : ''}`;
+    div.textContent = text;
+    malaqbiMsgs.appendChild(div);
+    malaqbiMsgs.scrollTop = malaqbiMsgs.scrollHeight;
+    return div;
+  };
+
+  const resetMalaqbiChat = () => {
+    malaqbiHistory.length = 0;
+    malaqbiMsgs.innerHTML = '';
+    appendMalaqbiMsg('ai', 'Halo! Saya Malaqbi, asisten AI untuk Dashboard HCDP ASN Sulbar 2027 (30 OPD, 349 item kebutuhan). Ada yang ingin dianalisis?');
+  };
+  resetMalaqbiChat();
+
+  const buildHcdpContext = () => {
+    const topOpds = [...D.opdSummary]
+      .sort((a, b) => b.prio1 - a.prio1)
+      .map((o) => `${o.kode}: ${o.itemKebutuhan} item (P1:${o.prio1}, P2:${o.prio2}, P3:${o.prio3}, Kosong:${o.belumDiisi}, ASN:${o.asnSasaran ?? '—'}, Dominan:${o.jenisDominan})`)
+      .join('; ');
+    const gaps = D.gaps.map((g) => `${g.no}. ${g.klaster} [${g.keparahan}, ${g.sifat}]`).join('; ');
+    const progs = D.programs.map((p) => `${p.no}. ${p.nama} (P${p.prioritas}, ${p.skala})`).join('; ');
+    const rm = D.roadmap.map((r) => `${r.triwulan}: ${r.fokus}`).join(' | ');
+    return `Anda adalah Malaqbi, asisten AI resmi Dashboard HCDP (Human Capital Development Plan) ASN Provinsi Sulawesi Barat Tahun 2027. Jawab dalam Bahasa Indonesia yang ringkas, akurat, dan berbasis data berikut:
+- Ringkasan: ${D.meta.totalOpd} OPD, ${D.meta.totalItems} item kebutuhan, ${D.meta.totalAsnSasaran} ASN sasaran (sum), ${D.meta.totalPrio1} Prio 1, ${D.meta.totalPrio2} Prio 2, ${D.meta.totalPrio3} Prio 3, ${D.meta.totalBelumDiisi} Belum Diisi.
+- Filter aktif saat ini di dashboard: OPD=${state.opd}, Prioritas=${state.prio}.
+- Data 30 OPD: ${topOpds}
+- 5 Klaster Gap: ${gaps}
+- 5 Akar Masalah: ${D.rootCauses.join(' | ')}
+- 10 Program Prioritas: ${progs}
+- Roadmap 2027: ${rm}`;
+  };
+
+  const callGemini = async (userText) => {
+    const apiKey = getGeminiKey().trim();
+    if (!apiKey) {
+      malaqbiKeyBox.classList.remove('hidden');
+      appendMalaqbiMsg('ai', 'API key Gemini belum diisi. Masukkan API key pada kolom di atas lalu klik Simpan.', true);
+      return;
+    }
+
+    malaqbiHistory.push({ role: 'user', parts: [{ text: userText }] });
+    const thinkingEl = appendMalaqbiMsg('ai', 'Menganalisis data…');
+    malaqbiSend.disabled = true;
+
+    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    let replyText = null;
+    let lastErr = '';
+
+    for (const model of models) {
+      try {
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: buildHcdpContext() }] },
+              contents: malaqbiHistory,
+              generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
+            }),
+          }
+        );
+        const json = await res.json();
+        if (!res.ok) {
+          lastErr = json?.error?.message || `HTTP ${res.status}`;
+          continue;
+        }
+        replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (replyText) break;
+      } catch (err) {
+        lastErr = err.message || 'Gagal terhubung ke Gemini API';
+      }
+    }
+
+    malaqbiSend.disabled = false;
+    if (replyText) {
+      thinkingEl.textContent = replyText.trim();
+      malaqbiHistory.push({ role: 'model', parts: [{ text: replyText.trim() }] });
+    } else {
+      thinkingEl.classList.add('m-msg-err');
+      thinkingEl.textContent = `Gagal memanggil Gemini: ${lastErr}`;
+      malaqbiHistory.pop();
+    }
+    malaqbiMsgs.scrollTop = malaqbiMsgs.scrollHeight;
+  };
+
+  malaqbiFab.addEventListener('click', () => {
+    const willOpen = malaqbiPanel.classList.contains('hidden');
+    malaqbiPanel.classList.toggle('hidden', !willOpen);
+    malaqbiFab.setAttribute('aria-expanded', String(willOpen));
+    if (willOpen) malaqbiInput.focus();
+  });
+
+  document.getElementById('malaqbi-close-btn').addEventListener('click', () => {
+    malaqbiPanel.classList.add('hidden');
+    malaqbiFab.setAttribute('aria-expanded', 'false');
+  });
+
+  document.getElementById('malaqbi-clear-btn').addEventListener('click', resetMalaqbiChat);
+
+  document.getElementById('malaqbi-key-btn').addEventListener('click', () => {
+    malaqbiKeyInput.value = getGeminiKey();
+    malaqbiKeyBox.classList.toggle('hidden');
+  });
+
+  document.getElementById('malaqbi-key-save').addEventListener('click', () => {
+    const val = malaqbiKeyInput.value.trim();
+    if (val) {
+      localStorage.setItem('malaqbi_gemini_key', val);
+      malaqbiKeyBox.classList.add('hidden');
+      appendMalaqbiMsg('ai', 'API key Gemini berhasil disimpan di browser.');
+    }
+  });
+
+  document.querySelectorAll('.malaqbi-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const q = chip.dataset.prompt;
+      appendMalaqbiMsg('user', q);
+      callGemini(q);
+    });
+  });
+
+  malaqbiForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = malaqbiInput.value.trim();
+    if (!q || malaqbiSend.disabled) return;
+    malaqbiInput.value = '';
+    appendMalaqbiMsg('user', q);
+    callGemini(q);
+  });
+
   // Initial render
   render();
 })();
