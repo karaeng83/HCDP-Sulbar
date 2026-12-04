@@ -801,21 +801,83 @@
   resetMalaqbiChat();
 
   const buildHcdpContext = () => {
-    const topOpds = [...D.opdSummary]
-      .sort((a, b) => b.prio1 - a.prio1)
-      .map((o) => `${o.kode}: ${o.itemKebutuhan} item (P1:${o.prio1}, P2:${o.prio2}, P3:${o.prio3}, Kosong:${o.belumDiisi}, ASN:${o.asnSasaran ?? '—'}, Dominan:${o.jenisDominan})`)
-      .join('; ');
-    const gaps = D.gaps.map((g) => `${g.no}. ${g.klaster} [${g.keparahan}, ${g.sifat}]`).join('; ');
-    const progs = D.programs.map((p) => `${p.no}. ${p.nama} (P${p.prioritas}, ${p.skala})`).join('; ');
-    const rm = D.roadmap.map((r) => `${r.triwulan}: ${r.fokus}`).join(' | ');
-    return `Anda adalah Malaqbi, asisten AI resmi Dashboard HCDP (Human Capital Development Plan) ASN Provinsi Sulawesi Barat Tahun 2027. Jawab dalam Bahasa Indonesia yang ringkas, akurat, dan berbasis data berikut:
-- Ringkasan: ${D.meta.totalOpd} OPD, ${D.meta.totalItems} item kebutuhan, ${D.meta.totalAsnSasaran} ASN sasaran (sum), ${D.meta.totalPrio1} Prio 1, ${D.meta.totalPrio2} Prio 2, ${D.meta.totalPrio3} Prio 3, ${D.meta.totalBelumDiisi} Belum Diisi.
-- Filter aktif saat ini di dashboard: OPD=${state.opd}, Prioritas=${state.prio}.
-- Data 30 OPD: ${topOpds}
-- 5 Klaster Gap: ${gaps}
-- 5 Akar Masalah: ${D.rootCauses.join(' | ')}
-- 10 Program Prioritas: ${progs}
-- Roadmap 2027: ${rm}`;
+    const opds = D.opdSummary
+      .map((o) => `${o.kode}|${o.nama}|ASN_OPD:${o.jumlahAsnLabel}|Item:${o.itemKebutuhan}|Sasaran:${o.asnSasaran ?? '-'}|P1:${o.prio1}|P2:${o.prio2}|P3:${o.prio3}|Kosong:${o.belumDiisi}|Dom:${o.jenisDominan}`)
+      .join('\n');
+
+    const matriks = D.matriks
+      .map((m) => {
+        const nonZero = Object.entries(m.values)
+          .filter(([, v]) => v > 0)
+          .map(([k, v]) => `${k}:${v}`)
+          .join(', ');
+        return `${m.tema} => ${nonZero}`;
+      })
+      .join('\n');
+
+    const details = D.details
+      .map((d) => `#${d.no}|${d.kodeOpd}|${d.jabatan}|ASN:${d.jumlahAsn ?? '-'}|${d.jenis}|Komp:${d.kompetensi}|Gap:${d.kesenjangan}|Usulan:${d.usulan}|Prio:${d.prioritas}`)
+      .join('\n');
+
+    const gaps = D.gaps
+      .map((g) => `${g.no}. ${g.klaster} | Keparahan:${g.keparahan} | Vol:${g.volume} | OPD:${g.opdPola} | Sifat:${g.sifat}`)
+      .join('\n');
+
+    const progs = D.programs
+      .map((p) => `${p.no}. ${p.nama} | Sasaran:${p.sasaran} | OPD:${p.opdTerkait} | Bentuk:${p.bentuk} | Skala:${p.skala} | Prio:${p.prioritas}`)
+      .join('\n');
+
+    const fondasi = D.intervensiFondasi
+      .map((f) => `${f.kode}: ${f.intervensi} | Akar:${f.akar} | Output:${f.output} | PJ:${f.pj}`)
+      .join('\n');
+
+    const jenisDist = D.jenisDist.map((j) => `${j.jenis}:${j.items} item (${j.asn} ASN)`).join(', ');
+    const keywords = D.keywords.map((k) => `${k.keyword}:${k.count}`).join(', ');
+    const rm = D.roadmap.map((r) => `${r.triwulan}: ${r.fokus}`).join('\n');
+
+    const renaksi = D.renaksi
+      .map((r) => {
+        const st = state.renaksiStatus[r.kode] || r.status;
+        return `${r.kode}|${r.kegiatan}|Out:${r.output}|PJ:${r.pj}|Waktu:${r.waktu}|Indikator:${r.indikator}|Prio:${r.prioritas}|Status:${st}`;
+      })
+      .join('\n');
+
+    return `Anda adalah Malaqbi, asisten AI resmi Dashboard HCDP (Human Capital Development Plan) ASN Provinsi Sulawesi Barat Tahun 2027.
+Anda memiliki akses PENUH ke seluruh 8 sheet data Analisis Bangkom ASN Sulbar 2027 (30 OPD). Jawab dalam Bahasa Indonesia yang jelas, ringkas, dan akurat berdasarkan data di bawah ini. Jangan mengarang angka.
+
+[STATUS FILTER DASHBOARD SAAT INI]
+Tab aktif: ${state.tab} | Filter OPD: ${state.opd} | Filter Prioritas: ${state.prio}
+
+[META]
+Total OPD: ${D.meta.totalOpd} | Total Item: ${D.meta.totalItems} | Total ASN Sasaran (sum): ${D.meta.totalAsnSasaran} | Prio 1: ${D.meta.totalPrio1} | Prio 2: ${D.meta.totalPrio2} | Prio 3: ${D.meta.totalPrio3} | Belum Diisi: ${D.meta.totalBelumDiisi}
+
+[1. RINGKASAN 30 OPD]
+${opds}
+
+[2. MATRIKS TEMA KOMPETENSI LINTAS OPD]
+${matriks}
+
+[3. DETAIL 349 ITEM KEBUTUHAN]
+${details}
+
+[4. ANALISIS 5 KLASTER GAP & AKAR MASALAH]
+${gaps}
+Akar Masalah: ${D.rootCauses.join(' | ')}
+
+[5. 10 PROGRAM TERPADU 2027]
+${progs}
+
+[6. DISTRIBUSI & KEYWORD]
+Jenis: ${jenisDist}
+Keywords: ${keywords}
+
+[7. INTERVENSI FONDASI (F1-F5) & ROADMAP 2027]
+${fondasi}
+Roadmap:
+${rm}
+
+[8. MATRIKS RENCANA AKSI (32 KEGIATAN, TERMASUK STATUS TERKINI)]
+${renaksi}`;
   };
 
   const callGemini = async (userText) => {
@@ -844,7 +906,7 @@
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: buildHcdpContext() }] },
               contents: malaqbiHistory,
-              generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
+              generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
             }),
           }
         );
