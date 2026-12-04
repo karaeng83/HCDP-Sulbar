@@ -1159,6 +1159,44 @@ html, body {
   font-size: 12.5px;
 }
 
+/* Sortable Table Headers */
+.th-sort-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.th-sort-num {
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.th-sort-btn:hover {
+  color: var(--color-ink);
+}
+
+.sort-ind {
+  font-size: 11px;
+  opacity: 0.45;
+}
+
+.th-sort-btn.active {
+  color: var(--color-accent);
+}
+
+.th-sort-btn.active .sort-ind {
+  opacity: 1;
+  color: var(--color-accent);
+}
+
 /* Responsive */
 @media (max-width: 1120px) {
   .col-7, .col-5 { grid-column: span 12; }

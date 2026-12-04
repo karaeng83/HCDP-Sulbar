@@ -9,6 +9,8 @@
     opdLimit: 15,
     detailSearch: '',
     detailJenis: 'ALL',
+    detailSortCol: null,
+    detailSortDir: 'asc',
     selectedDetailNo: null,
     progTab: 'programs',
     qFilter: 'ALL',
@@ -394,7 +396,51 @@
 
   // Render Detail Table + Side Pane
   const renderDetail = () => {
-    const rows = getFilteredDetails();
+    const rows = [...getFilteredDetails()];
+    if (state.detailSortCol) {
+      const dir = state.detailSortDir === 'asc' ? 1 : -1;
+      const prioRank = (p) => {
+        const c = prioCode(p);
+        return c === '0' ? 4 : Number(c);
+      };
+      rows.sort((a, b) => {
+        let va, vb;
+        switch (state.detailSortCol) {
+          case 'opd':
+            va = a.kodeOpd || '';
+            vb = b.kodeOpd || '';
+            return va.localeCompare(vb, 'id') * dir;
+          case 'jabatan':
+            va = a.jabatan || '';
+            vb = b.jabatan || '';
+            return va.localeCompare(vb, 'id') * dir;
+          case 'asn':
+            va = a.jumlahAsn ?? -1;
+            vb = b.jumlahAsn ?? -1;
+            return (va - vb) * dir;
+          case 'jenis':
+            va = a.jenis || '';
+            vb = b.jenis || '';
+            return va.localeCompare(vb, 'id') * dir;
+          case 'kompetensi':
+            va = a.kompetensi || '';
+            vb = b.kompetensi || '';
+            return va.localeCompare(vb, 'id') * dir;
+          case 'prioritas':
+            return (prioRank(a.prioritas) - prioRank(b.prioritas)) * dir;
+          default:
+            return 0;
+        }
+      });
+    }
+
+    document.querySelectorAll('.th-sort-btn').forEach((btn) => {
+      const isCol = btn.dataset.sortCol === state.detailSortCol;
+      btn.classList.toggle('active', isCol);
+      const ind = btn.querySelector('.sort-ind');
+      if (ind) ind.textContent = isCol ? (state.detailSortDir === 'asc' ? '↑' : '↓') : '↕';
+    });
+
     document.getElementById('detail-shown-count').textContent = `${rows.length} item`;
     const tbody = document.getElementById('detail-tbody');
     tbody.innerHTML = '';
@@ -662,6 +708,22 @@
   document.getElementById('detail-jenis').addEventListener('change', (e) => {
     state.detailJenis = e.target.value;
     renderDetail();
+  });
+
+  document.querySelectorAll('.th-sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const col = btn.dataset.sortCol;
+      if (state.detailSortCol !== col) {
+        state.detailSortCol = col;
+        state.detailSortDir = 'asc';
+      } else if (state.detailSortDir === 'asc') {
+        state.detailSortDir = 'desc';
+      } else {
+        state.detailSortCol = null;
+        state.detailSortDir = 'asc';
+      }
+      renderDetail();
+    });
   });
 
   document.getElementById('btn-export-csv').addEventListener('click', () => {
