@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangkom ASN Sulbar 2027 — Dashboard 30 OPD</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-layout">
+    <!-- 240px Left Sidebar -->
+    <aside class="sidebar" aria-label="Navigasi Utama">
+      <div class="sidebar-brand">
+        <div class="brand-name">Bangkom ASN</div>
+        <div class="live-pill" title="Sumber: Rekap Data Bangkom 30 OPD Provinsi Sulawesi Barat Tahun 2027">
+          <span class="live-dot"></span>
+          <span>30 OPD · 2027</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" role="tablist" aria-label="Halaman Dashboard">
+        <button class="side-nav-item active" data-tab="ringkasan" role="tab" aria-selected="true">
+          <svg class="icon-16 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span class="nav-label">Ringkasan</span>
+        </button>
+
+        <button class="side-nav-item" data-tab="matriks" role="tab" aria-selected="false">
+          <svg class="icon-16 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          <span class="nav-label">Matriks OPD</span>
+          <span class="nav-badge">13×30</span>
+        </button>
+
+        <button class="side-nav-item" data-tab="detail" role="tab" aria-selected="false">
+          <svg class="icon-16 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span class="nav-label">Detail</span>
+          <span class="nav-badge tabular" id="tab-detail-count">349</span>
+        </button>
+
+        <button class="side-nav-item" data-tab="renaksi" role="tab" aria-selected="false">
+          <svg class="icon-16 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span class="nav-label">Program &amp; Renaksi</span>
+          <span class="nav-badge tabular" id="nav-renaksi-count">0/32</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btn-theme" class="side-theme-btn" title="Ganti tema Terang / Gelap" aria-label="Ganti tema">
+          <svg id="icon-sun" class="icon-16 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icon-moon" class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="theme-label">Mode Gelap</span>
+        </button>
+        <div class="side-meta">Prov. Sulawesi Barat · 2027</div>
+      </div>
+    </aside>
+
+    <!-- Content Area -->
+    <div class="content-shell">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <button id="btn-mobile-menu" class="pill-btn mobile-only" aria-expanded="false" aria-controls="mobile-menu-pop">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+              <span>Menu</span>
+            </button>
+            <h1 class="page-title" id="current-page-title">Ringkasan</h1>
+          </div>
+
+          <div class="controls-group">
+            <label class="sr-only" for="filter-opd">Filter OPD</label>
+            <select id="filter-opd" class="pill-select" title="Filter berdasarkan OPD">
+              <option value="ALL">Semua OPD (30)</option>
+            </select>
+
+            <label class="sr-only" for="filter-prio">Filter Prioritas</label>
+            <select id="filter-prio" class="pill-select" title="Filter berdasarkan Prioritas">
+              <option value="ALL">Semua Prioritas</option>
+              <option value="1">Prio 1 · Mendesak</option>
+              <option value="2">Prio 2 · Penting</option>
+              <option value="3">Prio 3 · Dapat Ditunda</option>
+              <option value="0">Belum Diisi</option>
+            </select>
+
+            <button id="btn-reset-filters" class="pill-btn hidden" title="Reset semua filter">Reset</button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu Grid Popover (per layout.md) -->
+        <div id="mobile-menu-pop" class="mobile-menu-pop hidden" role="dialog" aria-label="Menu Navigasi">
+          <div class="mobile-menu-grid">
+            <button class="mobile-menu-tile active" data-tab="ringkasan">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+              <span>Ringkasan</span>
+            </button>
+            <button class="mobile-menu-tile" data-tab="matriks">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+              <span>Matriks OPD</span>
+            </button>
+            <button class="mobile-menu-tile" data-tab="detail">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              <span>Detail</span>
+            </button>
+            <button class="mobile-menu-tile" data-tab="renaksi">
+              <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Renaksi</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-wrap">
+        <div id="active-filter-bar" class="filter-banner hidden">
+          <span id="active-filter-text"></span>
+          <button id="banner-clear-btn" class="link-btn">Tampilkan semua</button>
+        </div>
+
+        <!-- TAB 1: RINGKASAN -->
+        <section id="view-ringkasan" class="tab-view active">
+          <div class="kpi-grid" id="kpi-grid"></div>
+
+          <div class="grid-12 mt-16">
+            <div class="card col-7">
+              <div class="card-head wrap-head">
+                <div class="card-title-group">
+                  <h2 class="card-title">Kebutuhan per OPD</h2>
+                  <span class="card-badge" id="opd-chart-count">30 OPD</span>
+                </div>
+                <div class="card-actions">
+                  <div class="mini-seg">
+                    <button class="mini-seg-btn active" data-opd-limit="15">Top 15</button>
+                    <button class="mini-seg-btn" data-opd-limit="30">Semua 30</button>
+                  </div>
+                  <div class="legend-inline">
+                    <span class="leg-item"><i class="dot dot-down"></i>P1</span>
+                    <span class="leg-item"><i class="dot dot-accent"></i>P2</span>
+                    <span class="leg-item"><i class="dot dot-muted"></i>P3</span>
+                    <span class="leg-item"><i class="dot dot-warn"></i>Kosong</span>
+                  </div>
+                </div>
+              </div>
+              <div id="opd-bars" class="opd-bars-list"></div>
+            </div>
+
+            <div class="col-5 stack-16">
+              <div class="card">
+                <div class="card-head">
+                  <div class="card-title-group">
+                    <h2 class="card-title">Perlu Perhatian</h2>
+                    <span class="chip chip-warn" id="attention-count">0</span>
+                  </div>
+                  <span class="muted-label">Prio 1 tinggi / data kosong</span>
+                </div>
+                <div id="attention-list" class="attention-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2 class="card-title">Jenis Kompetensi</h2>
+                  <span class="muted-label">Item · ASN Sasaran</span>
+                </div>
+                <div id="jenis-list" class="ranked-list"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-12 mt-16">
+            <div class="card col-7">
+              <div class="card-head">
+                <div class="card-title-group">
+                  <h2 class="card-title">5 Klaster Gap Utama</h2>
+                </div>
+                <button id="btn-root-cause" class="pill-btn" title="Lihat 5 Akar Masalah Sistemik">Akar Masalah (5)</button>
+              </div>
+              <div id="gap-list" class="gap-list"></div>
+            </div>
+
+            <div class="card col-5">
+              <div class="card-head">
+                <h2 class="card-title">Top Keyword Kompetensi</h2>
+                <span class="muted-label">Frekuensi di 349 item</span>
+              </div>
+              <div id="keyword-list" class="ranked-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: MATRIKS LINTAS OPD -->
+        <section id="view-matriks" class="tab-view">
+          <div class="card">
+            <div class="card-head wrap-head">
+              <div class="card-title-group">
+                <h2 class="card-title">Matriks Prioritas Lintas OPD</h2>
+                <span class="card-badge">13 Tema × 30 OPD</span>
+              </div>
+              <div class="legend-inline">
+                <span class="leg-item"><i class="hm-swatch hm-0"></i>0</span>
+                <span class="leg-item"><i class="hm-swatch hm-1"></i>1</span>
+                <span class="leg-item"><i class="hm-swatch hm-2"></i>2–3</span>
+                <span class="leg-item"><i class="hm-swatch hm-3"></i>4–5</span>
+                <span class="leg-item"><i class="hm-swatch hm-4"></i>≥6 (Fokus)</span>
+              </div>
+            </div>
+            <div class="heatmap-scroll">
+              <table id="heatmap-table" class="heatmap-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: DETAIL 349 ITEM -->
+        <section id="view-detail" class="tab-view">
+          <div class="detail-layout">
+            <div class="card detail-list-card">
+              <div class="card-head wrap-head">
+                <div class="search-box">
+                  <svg class="icon-16 search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input id="detail-search" type="search" placeholder="Cari kompetensi, jabatan, OPD, usulan..." />
+                </div>
+                <div class="controls-inline">
+                  <select id="detail-jenis" class="pill-select">
+                    <option value="ALL">Semua Jenis</option>
+                    <option value="Teknis">Teknis</option>
+                    <option value="Fungsional">Fungsional</option>
+                    <option value="Manajerial">Manajerial</option>
+                    <option value="Teknis+Fungsional">Teknis+Fungsional</option>
+                    <option value="Lainnya">Lainnya</option>
+                    <option value="Campuran">Campuran</option>
+                  </select>
+                  <span class="muted-label tabular" id="detail-shown-count">349 item</span>
+                  <button id="btn-export-csv" class="pill-btn" title="Unduh data terfilter sebagai CSV">Ekspor CSV</button>
+                </div>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>OPD</th>
+                      <th>Jabatan / Sasaran</th>
+                      <th class="num">ASN</th>
+                      <th>Jenis</th>
+                      <th>Kompetensi Dibutuhkan</th>
+                      <th>Prioritas</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detail-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <aside class="card detail-pane" id="detail-pane">
+              <div class="empty-pane" id="detail-pane-empty">
+                <p class="muted-label">Pilih baris di tabel untuk melihat kesenjangan dan usulan pengembangan.</p>
+              </div>
+              <div id="detail-pane-content" class="hidden"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- TAB 4: PROGRAM & RENAKSI -->
+        <section id="view-renaksi" class="tab-view">
+          <div class="roadmap-grid" id="roadmap-grid"></div>
+
+          <div class="grid-12 mt-16">
+            <div class="card col-5">
+              <div class="card-head">
+                <div class="mini-seg">
+                  <button class="mini-seg-btn active" data-prog-tab="programs">10 Program Terpadu</button>
+                  <button class="mini-seg-btn" data-prog-tab="fondasi">5 Intervensi Fondasi</button>
+                </div>
+              </div>
+              <div id="program-list" class="program-list"></div>
+            </div>
+
+            <div class="card col-7">
+              <div class="card-head wrap-head">
+                <div class="card-title-group">
+                  <h2 class="card-title">Matriks Rencana Aksi</h2>
+                  <span class="card-badge" id="renaksi-progress-badge">0 / 32 Selesai</span>
+                </div>
+                <div class="controls-inline">
+                  <div class="mini-seg">
+                    <button class="mini-seg-btn active" data-q-filter="ALL">Semua</button>
+                    <button class="mini-seg-btn" data-q-filter="Q1">Q1</button>
+                    <button class="mini-seg-btn" data-q-filter="Q2">Q2</button>
+                    <button class="mini-seg-btn" data-q-filter="Q3">Q3</button>
+                    <button class="mini-seg-btn" data-q-filter="Q4">Q4</button>
+                  </div>
+                  <button id="btn-reset-renaksi" class="pill-btn" title="Kembalikan semua status ke Belum">Reset Status</button>
+                </div>
+              </div>
+              <div class="table-scroll renaksi-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Kode</th>
+                      <th>Kegiatan / Aksi</th>
+                      <th>PJ</th>
+                      <th>Waktu</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="renaksi-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="floating-tip" class="floating-tip hidden" role="tooltip"></div>
+
+    <div id="modal-root-cause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-rc-title">
+      <div class="modal-card">
+        <div class="card-head">
+          <h2 id="modal-rc-title" class="card-title">Akar Masalah Sistemik (5)</h2>
+          <button id="btn-close-modal" class="icon-btn" aria-label="Tutup">
+            <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <ol id="root-cause-list" class="rc-list"></ol>
+        <div class="rc-note">Catatan: Sebagian jumlah ASN OPD &amp; prioritas perlu divalidasi ke SIASN/MyASN sebelum finalisasi anggaran 2027.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/bangkom.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
