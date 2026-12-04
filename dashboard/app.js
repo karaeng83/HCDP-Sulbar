@@ -970,13 +970,30 @@ ${renaksi}`;
     });
   });
 
+  let isComposingMalaqbi = false;
+  malaqbiInput.addEventListener('compositionstart', () => { isComposingMalaqbi = true; });
+  malaqbiInput.addEventListener('compositionend', () => { isComposingMalaqbi = false; });
+
   malaqbiForm.addEventListener('submit', (e) => {
     e.preventDefault();
+    if (isComposingMalaqbi) return;
     const q = malaqbiInput.value.trim();
     if (!q || malaqbiSend.disabled) return;
     malaqbiInput.value = '';
     appendMalaqbiMsg('user', q);
     callGemini(q);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!malaqbiPanel.classList.contains('hidden')) {
+        malaqbiPanel.classList.add('hidden');
+        malaqbiFab.setAttribute('aria-expanded', 'false');
+      }
+      if (!modal.classList.contains('hidden')) {
+        modal.classList.add('hidden');
+      }
+    }
   });
 
   // Initial render
