@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bangkom ASN Sulbar 2027 — Dashboard HCDP</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-row">
+          <span class="live-dot" aria-hidden="true"></span>
+          <h1 class="page-title">Bangkom ASN Sulbar 2027</h1>
+          <span class="pill-badge">30 OPD</span>
+        </div>
+      </div>
+
+      <nav class="segmented-nav" aria-label="Tampilan utama">
+        <button type="button" class="seg-btn active" data-view="overview">Ringkasan</button>
+        <button type="button" class="seg-btn" data-view="opd">Detail OPD</button>
+        <button type="button" class="seg-btn" data-view="renaksi">Program &amp; Renaksi</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="filter-group">
+          <select id="globalPrioFilter" class="pill-select" aria-label="Filter prioritas">
+            <option value="all">Semua Prioritas</option>
+            <option value="1">Prio 1 · Mendesak</option>
+            <option value="2">Prio 2 · Penting</option>
+            <option value="3">Prio 3 · Ditunda</option>
+            <option value="0">Belum Diisi</option>
+          </select>
+          <select id="globalJenisFilter" class="pill-select" aria-label="Filter jenis kompetensi">
+            <option value="all">Semua Jenis</option>
+            <option value="Teknis">Teknis</option>
+            <option value="Fungsional">Fungsional</option>
+            <option value="Manajerial">Manajerial</option>
+            <option value="Teknis+Fungsional">Teknis+Fungsional</option>
+            <option value="Lainnya">Lainnya</option>
+            <option value="Campuran">Campuran</option>
+          </select>
+        </div>
+        <button type="button" id="themeToggle" class="icon-btn" aria-label="Ganti tema terang/gelap" title="Ganti tema">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="mainContent" class="main-content">
+      <div class="loading-state">Memuat data Bangkom ASN Sulbar 2027…</div>
+    </main>
+  </div>
+
+  <!-- Global floating tooltip -->
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+  <!-- OPD Detail Drawer / Modal -->
+  <div id="opdDrawer" class="drawer-backdrop" hidden>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div class="drawer-header">
+        <div>
+          <span id="drawerKode" class="pill-badge">OPD</span>
+          <h2 id="drawerTitle" class="drawer-title">Detail OPD</h2>
+        </div>
+        <button type="button" id="drawerClose" class="icon-btn" aria-label="Tutup panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="drawerBody" class="drawer-body"></div>
+    </aside>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
