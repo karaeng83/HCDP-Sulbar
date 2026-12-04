@@ -892,7 +892,7 @@ ${renaksi}`;
     const thinkingEl = appendMalaqbiMsg('ai', 'Menganalisis data…');
     malaqbiSend.disabled = true;
 
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    const models = ['gemini-3.6-flash', 'gemini-3.6-pro', 'gemini-3.6', 'gemini-2.5-flash'];
     let replyText = null;
     let lastErr = '';
 
