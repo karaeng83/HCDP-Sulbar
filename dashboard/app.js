@@ -14,8 +14,20 @@
     selectedDetailNo: null,
     progTab: 'programs',
     qFilter: 'ALL',
+    renaksiStatusFilter: 'ALL',
+    drawerOpd: null,
     renaksiStatus: JSON.parse(localStorage.getItem('bangkom_renaksi_status') || '{}'),
     theme: localStorage.getItem('bangkom_theme') || 'light',
+  };
+
+  let toastTimer = null;
+  const showToast = (msg) => {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
   };
 
   const fmt = (n) => new Intl.NumberFormat('id-ID').format(n);
@@ -238,14 +250,79 @@
         `);
       });
       row.addEventListener('mouseleave', hideTip);
-      row.addEventListener('click', () => {
-        state.opd = state.opd === o.kode ? 'ALL' : o.kode;
-        syncControls();
-        render();
-      });
+      row.addEventListener('click', () => openOpdDrawer(o.kode));
       container.appendChild(row);
     });
   };
+
+  // OPD Quick-View Slide-Over Drawer
+  const drawerBackdrop = document.getElementById('opd-drawer-backdrop');
+  const openOpdDrawer = (kode) => {
+    const o = D.opdSummary.find((x) => x.kode === kode);
+    if (!o) return;
+    state.drawerOpd = kode;
+    document.getElementById('drawer-opd-kode').textContent = o.kode;
+    document.getElementById('drawer-opd-title').textContent = o.nama;
+
+    const items = D.details.filter((d) => d.kodeOpd === kode);
+    const p1Items = items.filter((d) => prioCode(d.prioritas) === '1').slice(0, 5);
+    const body = document.getElementById('drawer-opd-body');
+    body.innerHTML = `
+      <div class="drawer-stat-grid">
+        <div class="drawer-stat">
+          <div class="drawer-stat-lbl">Item Kebutuhan</div>
+          <div class="drawer-stat-val tabular">${o.itemKebutuhan}</div>
+        </div>
+        <div class="drawer-stat">
+          <div class="drawer-stat-lbl">Prio 1 Mendesak</div>
+          <div class="drawer-stat-val tabular" style="color:var(--color-down)">${o.prio1}</div>
+        </div>
+        <div class="drawer-stat">
+          <div class="drawer-stat-lbl">ASN Sasaran</div>
+          <div class="drawer-stat-val tabular">${o.asnSasaran !== null ? fmt(o.asnSasaran) : '—'}</div>
+        </div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-label">Profil ASN OPD &amp; Jenis Dominan</div>
+        <div class="dp-value">${esc(o.jumlahAsnLabel)} · Dominan: <strong>${esc(o.jenisDominan)}</strong></div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-label">Distribusi Prioritas</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+          <span class="chip chip-down">P1: ${o.prio1}</span>
+          <span class="chip chip-accent">P2: ${o.prio2}</span>
+          <span class="chip chip-muted">P3: ${o.prio3}</span>
+          <span class="chip chip-warn">Kosong: ${o.belumDiisi}</span>
+        </div>
+      </div>
+      <div class="dp-section">
+        <div class="dp-label">Contoh Kebutuhan Mendesak (${p1Items.length} teratas)</div>
+        ${p1Items.length ? p1Items.map((it) => `
+          <div style="padding:8px 10px;border:1px solid var(--color-line);border-radius:8px;margin-top:6px;">
+            <div style="font-weight:500;font-size:12.5px;">${esc(it.kompetensi)}</div>
+            <div class="muted-label" style="margin-top:2px;">${esc(it.jabatan)} · ${it.jumlahAsn ?? '—'} ASN</div>
+          </div>
+        `).join('') : '<div class="muted-label" style="margin-top:4px;">Tidak ada item Prioritas 1.</div>'}
+      </div>
+    `;
+    drawerBackdrop.classList.remove('hidden');
+  };
+
+  const closeOpdDrawer = () => {
+    drawerBackdrop.classList.add('hidden');
+  };
+
+  document.getElementById('btn-close-drawer').addEventListener('click', closeOpdDrawer);
+  drawerBackdrop.addEventListener('click', (e) => {
+    if (e.target === drawerBackdrop) closeOpdDrawer();
+  });
+  document.getElementById('btn-drawer-to-detail').addEventListener('click', () => {
+    if (!state.drawerOpd) return;
+    state.opd = state.drawerOpd;
+    closeOpdDrawer();
+    syncControls();
+    switchTab('detail');
+  });
 
   // Render Needs Attention (high P1 or high Belum Diisi)
   const renderAttention = () => {
@@ -291,7 +368,8 @@
     D.jenisDist.forEach((j) => {
       const pct = ((j.items / total) * 100).toFixed(1);
       const row = document.createElement('div');
-      row.className = 'ranked-row';
+      row.className = 'ranked-row clickable';
+      row.title = `Klik untuk lihat item ${j.jenis} di Detail`;
       row.innerHTML = `
         <div class="ranked-row-top">
           <span class="ranked-name">${esc(j.jenis)}</span>
@@ -299,6 +377,12 @@
         </div>
         <div class="share-track"><div class="share-fill" style="width:${pct}%"></div></div>
       `;
+      row.addEventListener('click', () => {
+        state.detailJenis = j.jenis;
+        document.getElementById('detail-jenis').value = j.jenis;
+        switchTab('detail');
+        showToast(`Menampilkan kompetensi ${j.jenis}`);
+      });
       el.appendChild(row);
     });
   };
@@ -307,10 +391,12 @@
   const renderGaps = () => {
     const el = document.getElementById('gap-list');
     el.innerHTML = '';
-    D.gaps.forEach((g) => {
+    const gapTerms = ['digital', 'sertifikasi', 'kepemimpinan', 'kebijakan', 'teknis'];
+    D.gaps.forEach((g, idx) => {
       const sevClass = g.keparahan === 'Sangat Tinggi' ? 'chip-down' : 'chip-warn';
       const row = document.createElement('div');
-      row.className = 'gap-row';
+      row.className = 'gap-row clickable';
+      row.title = 'Klik untuk cari item terkait klaster ini di Detail';
       row.innerHTML = `
         <div>
           <div class="gap-title">${g.no}. ${esc(g.klaster)}</div>
@@ -321,6 +407,13 @@
           <span class="chip ${sevClass}">${esc(g.keparahan)}</span>
         </div>
       `;
+      row.addEventListener('click', () => {
+        const term = gapTerms[idx] || '';
+        state.detailSearch = term;
+        document.getElementById('detail-search').value = term;
+        switchTab('detail');
+        showToast(`Filter Detail: "${term}"`);
+      });
       el.appendChild(row);
     });
   };
@@ -334,7 +427,8 @@
     top.forEach((k) => {
       const w = ((k.count / maxK) * 100).toFixed(1);
       const row = document.createElement('div');
-      row.className = 'ranked-row';
+      row.className = 'ranked-row clickable';
+      row.title = `Klik untuk cari "${k.keyword}" di Detail`;
       row.innerHTML = `
         <div class="ranked-row-top">
           <span class="ranked-name">${esc(k.keyword)}</span>
@@ -342,6 +436,12 @@
         </div>
         <div class="share-track"><div class="share-fill" style="width:${w}%"></div></div>
       `;
+      row.addEventListener('click', () => {
+        state.detailSearch = k.keyword;
+        document.getElementById('detail-search').value = k.keyword;
+        switchTab('detail');
+        showToast(`Pencarian Detail: "${k.keyword}"`);
+      });
       el.appendChild(row);
     });
   };
@@ -541,9 +641,17 @@
     // Renaksi Table
     const getStatus = (kode, def) => state.renaksiStatus[kode] || def;
     const totalDone = D.renaksi.filter((r) => getStatus(r.kode, r.status) === 'Selesai').length;
-    document.getElementById('renaksi-progress-badge').textContent = `${totalDone} / ${D.renaksi.length} Selesai`;
+    const pctDone = D.renaksi.length ? Math.round((totalDone / D.renaksi.length) * 100) : 0;
+    document.getElementById('renaksi-progress-badge').textContent = `${totalDone} / ${D.renaksi.length} Selesai (${pctDone}%)`;
+    const fillEl = document.getElementById('renaksi-progress-fill');
+    if (fillEl) fillEl.style.width = `${pctDone}%`;
 
-    const filtered = D.renaksi.filter((r) => state.qFilter === 'ALL' || r.waktu.includes(state.qFilter));
+    const filtered = D.renaksi.filter((r) => {
+      const qOk = state.qFilter === 'ALL' || r.waktu.includes(state.qFilter);
+      const st = getStatus(r.kode, r.status);
+      const sOk = state.renaksiStatusFilter === 'ALL' || st === state.renaksiStatusFilter;
+      return qOk && sOk;
+    });
     const tbody = document.getElementById('renaksi-tbody');
     tbody.innerHTML = '';
 
@@ -567,6 +675,8 @@
         state.renaksiStatus[r.kode] = next;
         localStorage.setItem('bangkom_renaksi_status', JSON.stringify(state.renaksiStatus));
         renderRenaksi();
+        syncControls();
+        showToast(`${r.kode}: ${next}`);
       });
       tbody.appendChild(tr);
     });
@@ -621,6 +731,17 @@
     if (renNav) renNav.textContent = `${totalDone}/${D.renaksi.length}`;
     const renBtn = document.querySelector('.side-nav-item[data-tab="renaksi"]');
     if (renBtn) renBtn.dataset.tip = `Program & Renaksi · ${totalDone}/${D.renaksi.length} Selesai`;
+
+    document.querySelectorAll('[data-d-prio]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.dPrio === state.prio);
+    });
+    document.querySelectorAll('[data-quick]').forEach((b) => {
+      const q = b.dataset.quick;
+      const isActive = (q === 'all' && state.prio === 'ALL' && state.opd === 'ALL') ||
+        (q === 'prio1' && state.prio === '1') ||
+        (q === 'belum' && state.prio === '0');
+      b.classList.toggle('active', isActive);
+    });
   };
 
   // Sidebar icon rail tooltips
@@ -670,9 +791,60 @@
       }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeMobileMenu();
+      if (e.key === 'Escape') {
+        closeMobileMenu();
+        closeOpdDrawer();
+      }
     });
   }
+
+  // Ringkasan Quick-Filter Pills & Tanya Malaqbi
+  document.querySelectorAll('[data-quick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.dataset.quick;
+      if (q === 'all') {
+        state.opd = 'ALL';
+        state.prio = 'ALL';
+        render();
+      } else if (q === 'prio1') {
+        state.prio = state.prio === '1' ? 'ALL' : '1';
+        render();
+      } else if (q === 'belum') {
+        state.prio = state.prio === '0' ? 'ALL' : '0';
+        render();
+      } else if (q === 'digital') {
+        state.detailSearch = 'digital';
+        document.getElementById('detail-search').value = 'digital';
+        switchTab('detail');
+        showToast('Menampilkan item terkait Kompetensi Digital');
+      }
+    });
+  });
+
+  document.getElementById('btn-ask-malaqbi').addEventListener('click', () => {
+    const panel = document.getElementById('malaqbi-panel');
+    const fab = document.getElementById('malaqbi-fab');
+    panel.classList.remove('hidden');
+    fab.setAttribute('aria-expanded', 'true');
+    document.getElementById('malaqbi-input').focus();
+  });
+
+  // Detail Priority Quick-Pills
+  document.querySelectorAll('[data-d-prio]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.prio = btn.dataset.dPrio;
+      render();
+    });
+  });
+
+  // Renaksi Status Filter Pills
+  document.querySelectorAll('[data-rs-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.renaksiStatusFilter = btn.dataset.rsFilter;
+      document.querySelectorAll('[data-rs-filter]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderRenaksi();
+    });
+  });
 
   opdSelect.addEventListener('change', (e) => {
     state.opd = e.target.value;
@@ -736,6 +908,7 @@
     a.href = URL.createObjectURL(blob);
     a.download = `bangkom_sulbar_2027_${state.opd}.csv`;
     a.click();
+    showToast(`CSV diunduh (${rows.length} baris)`);
   });
 
   document.querySelectorAll('[data-prog-tab]').forEach((btn) => {
@@ -758,6 +931,8 @@
     state.renaksiStatus = {};
     localStorage.removeItem('bangkom_renaksi_status');
     renderRenaksi();
+    syncControls();
+    showToast('Status Renaksi dikembalikan ke Belum');
   });
 
   // Root Cause Modal
