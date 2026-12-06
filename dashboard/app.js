@@ -1097,7 +1097,7 @@ ${renaksi}`;
         malaqbiHistory.pop();
         malaqbiKeyBox.classList.remove('hidden');
         thinkingEl.classList.add('m-msg-err');
-        thinkingEl.textContent = 'API key Gemini belum diisi (atau GEMINI_API_KEY belum diatur di Vercel). Masukkan API key pada kolom di atas lalu klik Simpan.';
+        thinkingEl.textContent = `Server AI (${lastErr || 'key belum diatur'}). Anda dapat mengisi API key di atas, atau atur GEMINI_API_KEY di Vercel Environment Variables.`;
         return;
       }
     } else {

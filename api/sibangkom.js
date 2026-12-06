@@ -1,15 +1,16 @@
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: { message: 'Method not allowed' } });
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    return res.status(501).json({ error: { message: 'GEMINI_API_KEY not configured on server' } });
+    return res.status(501).json({ error: { message: 'GEMINI_API_KEY belum diatur di Vercel Environment Variables' } });
   }
 
   try {
-    const { systemInstruction, contents, generationConfig } = req.body || {};
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const { systemInstruction, contents, generationConfig } = body;
     const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
     let lastError = 'Unknown error';
     let lastStatus = 500;
@@ -35,4 +36,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ error: { message: err.message || 'Server error' } });
   }
-}
+};
