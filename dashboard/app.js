@@ -1060,43 +1060,69 @@ ${renaksi}`;
 
   const callGemini = async (userText) => {
     const apiKey = getGeminiKey().trim();
-    if (!apiKey) {
-      malaqbiKeyBox.classList.remove('hidden');
-      appendMalaqbiMsg('ai', 'API key Gemini belum diisi. Masukkan API key pada kolom di atas lalu klik Simpan.', true);
-      return;
-    }
+    const payload = {
+      systemInstruction: { parts: [{ text: buildHcdpContext() }] },
+      contents: [...malaqbiHistory, { role: 'user', parts: [{ text: userText }] }],
+      generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
+    };
 
     malaqbiHistory.push({ role: 'user', parts: [{ text: userText }] });
     const thinkingEl = appendMalaqbiMsg('ai', 'Menganalisis data…');
     malaqbiSend.disabled = true;
 
-    const models = ['gemini-3.6-flash', 'gemini-3.6-pro', 'gemini-3.6', 'gemini-2.5-flash'];
     let replyText = null;
     let lastErr = '';
 
-    for (const model of models) {
+    // 1. If no client key, try Vercel /api/sibangkom serverless proxy first
+    if (!apiKey) {
       try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: buildHcdpContext() }] },
-              contents: malaqbiHistory,
-              generationConfig: { temperature: 0.3, maxOutputTokens: 1500 },
-            }),
-          }
-        );
-        const json = await res.json();
-        if (!res.ok) {
-          lastErr = json?.error?.message || `HTTP ${res.status}`;
-          continue;
+        const res = await fetch('/api/sibangkom', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        } else {
+          const errJson = await res.json().catch(() => ({}));
+          lastErr = errJson?.error?.message || `HTTP ${res.status}`;
         }
-        replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (replyText) break;
       } catch (err) {
-        lastErr = err.message || 'Gagal terhubung ke Gemini API';
+        lastErr = err.message || 'Endpoint /api/sibangkom tidak tersedia';
+      }
+
+      if (!replyText) {
+        malaqbiSend.disabled = false;
+        malaqbiHistory.pop();
+        malaqbiKeyBox.classList.remove('hidden');
+        thinkingEl.classList.add('m-msg-err');
+        thinkingEl.textContent = 'API key Gemini belum diisi (atau GEMINI_API_KEY belum diatur di Vercel). Masukkan API key pada kolom di atas lalu klik Simpan.';
+        return;
+      }
+    } else {
+      // 2. Client key available (config.local.js or localStorage)
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+      for (const model of models) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload),
+            }
+          );
+          const json = await res.json();
+          if (!res.ok) {
+            lastErr = json?.error?.message || `HTTP ${res.status}`;
+            continue;
+          }
+          replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (replyText) break;
+        } catch (err) {
+          lastErr = err.message || 'Gagal terhubung ke Gemini API';
+        }
       }
     }
 
