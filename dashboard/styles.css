@@ -253,17 +253,79 @@ html, body {
   max-width: 1520px;
   margin: 0 auto;
   padding: 10px 20px;
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
+}
+
+.top-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.top-brand-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1px solid var(--color-line-strong);
+  flex-shrink: 0;
+}
+
+.top-brand-text {
+  min-width: 0;
+}
+
+.top-brand-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-ink);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.top-brand-sub {
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
+
+.top-brand-prov {
+  font-size: 11.5px;
+  color: var(--color-muted);
+  line-height: 1.2;
+}
+
+.topbar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.topbar-right {
+  justify-self: end;
+}
+
+@media (max-width: 1120px) {
+  .topbar-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .top-brand-sub { display: none; }
 }
 
 .mobile-only {

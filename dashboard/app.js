@@ -686,10 +686,10 @@
   };
 
   const pageTitles = {
-    ringkasan: 'SDK · Ringkasan',
-    matriks: 'SDK · Matriks Lintas OPD',
-    detail: 'SDK · Detail Kebutuhan ASN',
-    renaksi: 'SDK · Program & Renaksi 2027',
+    ringkasan: 'Ringkasan',
+    matriks: 'Matriks Lintas OPD',
+    detail: 'Detail Kebutuhan ASN',
+    renaksi: 'Program & Renaksi 2027',
   };
 
   const closeMobileMenu = () => {
