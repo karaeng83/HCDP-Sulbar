@@ -832,6 +832,12 @@ html, body {
   gap: 8px;
 }
 
+.jenis-scroll {
+  max-height: 230px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
 .ranked-row {
   position: relative;
   padding: 4px 2px 7px;
