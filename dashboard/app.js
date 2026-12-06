@@ -1150,9 +1150,9 @@ ${renaksi}`;
     malaqbiFab.setAttribute('aria-expanded', 'false');
   });
 
-  document.getElementById('malaqbi-clear-btn').addEventListener('click', resetMalaqbiChat);
+  document.getElementById('malaqbi-clear-btn')?.addEventListener('click', resetMalaqbiChat);
 
-  document.getElementById('malaqbi-key-btn').addEventListener('click', () => {
+  document.getElementById('malaqbi-key-btn')?.addEventListener('click', () => {
     malaqbiKeyInput.value = getGeminiKey();
     malaqbiKeyBox.classList.toggle('hidden');
   });
