@@ -128,12 +128,13 @@
   // Render KPI Strip (computed from filtered details or summary so numbers always match)
   const renderKPIs = () => {
     const isUnfiltered = state.opd === 'ALL' && state.prio === 'ALL';
-    let totalItems, prio1, belumDiisi, asnSasaran, opdCount;
+    let totalItems, prio1, prio2, headcount, asnSasaran, opdCount;
 
     if (isUnfiltered) {
       totalItems = D.meta.totalItems;
       prio1 = D.meta.totalPrio1;
-      belumDiisi = D.meta.totalBelumDiisi;
+      prio2 = D.meta.totalPrio2;
+      headcount = D.meta.totalHeadcount;
       asnSasaran = D.meta.totalAsnSasaran;
       opdCount = D.meta.totalOpd;
     } else {
@@ -144,13 +145,15 @@
       });
       totalItems = rows.length;
       prio1 = rows.filter((r) => prioCode(r.prioritas) === '1').length;
-      belumDiisi = rows.filter((r) => prioCode(r.prioritas) === '0').length;
+      prio2 = rows.filter((r) => prioCode(r.prioritas) === '2').length;
+      const activeCodes = new Set(rows.map((r) => r.kodeOpd));
+      headcount = D.opdSummary.filter((o) => activeCodes.has(o.kode)).reduce((s, o) => s + (o.headcount || 0), 0);
       asnSasaran = rows.reduce((s, r) => s + (r.jumlahAsn || 0), 0);
-      opdCount = new Set(rows.map((r) => r.kodeOpd)).size;
+      opdCount = activeCodes.size;
     }
 
     const p1Pct = totalItems ? ((prio1 / totalItems) * 100).toFixed(1) : '0.0';
-    const bPct = totalItems ? ((belumDiisi / totalItems) * 100).toFixed(1) : '0.0';
+    const p2Pct = totalItems ? ((prio2 / totalItems) * 100).toFixed(1) : '0.0';
 
     const cards = [
       {
@@ -174,24 +177,24 @@
         onClick: () => { state.prio = state.prio === '1' ? 'ALL' : '1'; syncControls(); render(); },
       },
       {
+        id: 'prio2',
+        label: 'Prioritas 2 · Penting',
+        value: fmt(prio2),
+        delta: `${p2Pct}% total`,
+        tone: '',
+        selected: state.prio === '2',
+        icon: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4l2.5 2.5"/>',
+        onClick: () => { state.prio = state.prio === '2' ? 'ALL' : '2'; syncControls(); render(); },
+      },
+      {
         id: 'asn',
-        label: 'ASN Sasaran (sum)',
-        value: asnSasaran ? fmt(asnSasaran) : '—',
-        delta: 'Teknis 77.4%',
+        label: 'Headcount ASN OPD',
+        value: headcount ? fmt(headcount) : '—',
+        delta: `${fmt(asnSasaran)} target`,
         tone: '',
         selected: false,
         icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
         onClick: () => switchTab('detail'),
-      },
-      {
-        id: 'belum',
-        label: 'Belum Diisi Prioritas',
-        value: fmt(belumDiisi),
-        delta: `${bPct}% · Validasi`,
-        tone: belumDiisi > 0 ? 'is-warn' : '',
-        selected: state.prio === '0',
-        icon: '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
-        onClick: () => { state.prio = state.prio === '0' ? 'ALL' : '0'; syncControls(); render(); },
       },
     ];
 
@@ -224,7 +227,7 @@
       .slice(0, state.opdLimit);
     const maxItem = Math.max(...D.opdSummary.map((o) => o.itemKebutuhan), 1);
 
-    document.getElementById('opd-chart-count').textContent = `${list.length} dari 30 OPD`;
+    document.getElementById('opd-chart-count').textContent = `${list.length} dari ${D.opdSummary.length} OPD`;
     const container = document.getElementById('opd-bars');
     container.innerHTML = '';
 
@@ -324,11 +327,11 @@
     switchTab('detail');
   });
 
-  // Render Needs Attention (high P1 or high Belum Diisi)
+  // Render Needs Attention (high P1 or verification catatan)
   const renderAttention = () => {
     const flagged = D.opdSummary
-      .filter((o) => o.belumDiisi >= 4 || o.prio1 >= 10)
-      .sort((a, b) => (b.belumDiisi * 2 + b.prio1) - (a.belumDiisi * 2 + a.prio1))
+      .filter((o) => (o.catatan && o.catatan.length > 0) || o.prio1 >= 10)
+      .sort((a, b) => (b.prio1 + (b.catatan ? 5 : 0)) - (a.prio1 + (a.catatan ? 5 : 0)))
       .slice(0, 6);
 
     document.getElementById('attention-count').textContent = `${flagged.length} OPD`;
@@ -338,13 +341,13 @@
     flagged.forEach((o) => {
       const div = document.createElement('div');
       div.className = 'attention-row';
-      const issue = o.belumDiisi >= 4
-        ? `<span class="chip chip-warn">${o.belumDiisi} belum diisi</span>`
-        : `<span class="chip chip-down">${o.prio1} Prio 1</span>`;
+      const issue = o.prio1 >= 10
+        ? `<span class="chip chip-down">${o.prio1} Prio 1</span>`
+        : `<span class="chip chip-warn">Verifikasi</span>`;
       div.innerHTML = `
         <div class="att-left">
           <div class="att-name">${esc(o.kode)}</div>
-          <div class="att-meta">${o.itemKebutuhan} item · ${o.jenisDominan}</div>
+          <div class="att-meta">${o.itemKebutuhan} item · ${esc(o.catatan || o.jenisDominan)}</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;">
           ${issue}
@@ -391,7 +394,7 @@
   const renderGaps = () => {
     const el = document.getElementById('gap-list');
     el.innerHTML = '';
-    const gapTerms = ['digital', 'sertifikasi', 'kepemimpinan', 'kebijakan', 'teknis'];
+    const gapTerms = ['digital', 'sertifikasi', 'kepemimpinan', 'kebijakan', 'teknis', 'kepegawaian'];
     D.gaps.forEach((g, idx) => {
       const sevClass = g.keparahan === 'Sangat Tinggi' ? 'chip-down' : 'chip-warn';
       const row = document.createElement('div');
@@ -683,10 +686,10 @@
   };
 
   const pageTitles = {
-    ringkasan: 'Ringkasan',
-    matriks: 'Matriks Lintas OPD',
-    detail: 'Detail Kebutuhan ASN',
-    renaksi: 'Program & Renaksi 2027',
+    ringkasan: 'SDK · Ringkasan',
+    matriks: 'SDK · Matriks Lintas OPD',
+    detail: 'SDK · Detail Kebutuhan ASN',
+    renaksi: 'SDK · Program & Renaksi 2027',
   };
 
   const closeMobileMenu = () => {
@@ -739,7 +742,7 @@
       const q = b.dataset.quick;
       const isActive = (q === 'all' && state.prio === 'ALL' && state.opd === 'ALL') ||
         (q === 'prio1' && state.prio === '1') ||
-        (q === 'belum' && state.prio === '0');
+        (q === 'prio2' && state.prio === '2');
       b.classList.toggle('active', isActive);
     });
   };
@@ -809,8 +812,8 @@
       } else if (q === 'prio1') {
         state.prio = state.prio === '1' ? 'ALL' : '1';
         render();
-      } else if (q === 'belum') {
-        state.prio = state.prio === '0' ? 'ALL' : '0';
+      } else if (q === 'prio2') {
+        state.prio = state.prio === '2' ? 'ALL' : '2';
         render();
       } else if (q === 'digital') {
         state.detailSearch = 'digital';
@@ -971,7 +974,7 @@
   const resetMalaqbiChat = () => {
     malaqbiHistory.length = 0;
     malaqbiMsgs.innerHTML = '';
-    appendMalaqbiMsg('ai', 'Halo! Saya Malaqbi, asisten AI untuk Dashboard HCDP ASN Sulbar 2027 (30 OPD, 349 item kebutuhan). Ada yang ingin dianalisis?');
+    appendMalaqbiMsg('ai', 'Halo! Saya SIBANGKOM, asisten AI untuk SDK (Sistem Dashboard Kompetensi) ASN Sulbar 2027 (33 OPD, 369 item kebutuhan). Ada yang ingin dianalisis?');
   };
   resetMalaqbiChat();
 
@@ -1017,29 +1020,29 @@
       })
       .join('\n');
 
-    return `Anda adalah Malaqbi, asisten AI resmi Dashboard HCDP (Human Capital Development Plan) ASN Provinsi Sulawesi Barat Tahun 2027.
-Anda memiliki akses PENUH ke seluruh 8 sheet data Analisis Bangkom ASN Sulbar 2027 (30 OPD). Jawab dalam Bahasa Indonesia yang jelas, ringkas, dan akurat berdasarkan data di bawah ini. Jangan mengarang angka.
+    return `Anda adalah SIBANGKOM, asisten AI resmi SDK (Sistem Dashboard Kompetensi) ASN Provinsi Sulawesi Barat Tahun 2027.
+Anda memiliki akses PENUH ke seluruh data Analisis Bangkom ASN Sulbar 2027 (33 OPD, 369 item berprioritas). Jawab dalam Bahasa Indonesia yang jelas, ringkas, dan akurat berdasarkan data di bawah ini. Jangan mengarang angka.
 
 [STATUS FILTER DASHBOARD SAAT INI]
 Tab aktif: ${state.tab} | Filter OPD: ${state.opd} | Filter Prioritas: ${state.prio}
 
 [META]
-Total OPD: ${D.meta.totalOpd} | Total Item: ${D.meta.totalItems} | Total ASN Sasaran (sum): ${D.meta.totalAsnSasaran} | Prio 1: ${D.meta.totalPrio1} | Prio 2: ${D.meta.totalPrio2} | Prio 3: ${D.meta.totalPrio3} | Belum Diisi: ${D.meta.totalBelumDiisi}
+Total OPD: ${D.meta.totalOpd} | Total Item: ${D.meta.totalItems} | Headcount ASN OPD: ${D.meta.totalHeadcount} | Akumulasi Target: ${D.meta.totalAsnSasaran} | Prio 1: ${D.meta.totalPrio1} | Prio 2: ${D.meta.totalPrio2} | Prio 3: ${D.meta.totalPrio3}
 
-[1. RINGKASAN 30 OPD]
+[1. RINGKASAN 33 OPD]
 ${opds}
 
 [2. MATRIKS TEMA KOMPETENSI LINTAS OPD]
 ${matriks}
 
-[3. DETAIL 349 ITEM KEBUTUHAN]
+[3. DETAIL 369 ITEM KEBUTUHAN]
 ${details}
 
-[4. ANALISIS 5 KLASTER GAP & AKAR MASALAH]
+[4. ANALISIS 6 KLASTER GAP & AKAR MASALAH]
 ${gaps}
 Akar Masalah: ${D.rootCauses.join(' | ')}
 
-[5. 10 PROGRAM TERPADU 2027]
+[5. 12 PROGRAM TERPADU 2027]
 ${progs}
 
 [6. DISTRIBUSI & KEYWORD]
@@ -1051,7 +1054,7 @@ ${fondasi}
 Roadmap:
 ${rm}
 
-[8. MATRIKS RENCANA AKSI (32 KEGIATAN, TERMASUK STATUS TERKINI)]
+[8. MATRIKS RENCANA AKSI (21 KEGIATAN, TERMASUK STATUS TERKINI)]
 ${renaksi}`;
   };
 

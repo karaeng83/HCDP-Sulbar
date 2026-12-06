@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bangkom ASN Sulbar 2027 — Dashboard 30 OPD</title>
+  <title>SDK — Sistem Dashboard Kompetensi ASN Sulbar 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -18,18 +18,18 @@
           <svg class="icon-20 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
         </button>
 
-        <button class="side-nav-item" data-tab="matriks" data-tip="Matriks OPD · 13×30" role="tab" aria-selected="false" aria-label="Matriks OPD">
+        <button class="side-nav-item" data-tab="matriks" data-tip="Matriks OPD · 14×33" role="tab" aria-selected="false" aria-label="Matriks OPD">
           <svg class="icon-20 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/></svg>
         </button>
 
-        <button class="side-nav-item" data-tab="detail" data-tip="Detail Kebutuhan · 349" role="tab" aria-selected="false" aria-label="Detail Kebutuhan">
+        <button class="side-nav-item" data-tab="detail" data-tip="Detail Kebutuhan · 369" role="tab" aria-selected="false" aria-label="Detail Kebutuhan">
           <svg class="icon-20 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          <span class="rail-dot-badge hidden" id="tab-detail-count">349</span>
+          <span class="rail-dot-badge hidden" id="tab-detail-count">369</span>
         </button>
 
         <button class="side-nav-item" data-tab="renaksi" data-tip="Program &amp; Renaksi" role="tab" aria-selected="false" aria-label="Program dan Renaksi">
           <svg class="icon-20 nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
-          <span class="rail-dot-badge hidden" id="nav-renaksi-count">0/32</span>
+          <span class="rail-dot-badge hidden" id="nav-renaksi-count">0/21</span>
         </button>
       </nav>
 
@@ -50,17 +50,17 @@
               <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
               <span>Menu</span>
             </button>
-            <h1 class="page-title" id="current-page-title">Ringkasan</h1>
-            <div class="live-pill" title="Sumber: Rekap Data Bangkom 30 OPD Provinsi Sulawesi Barat Tahun 2027">
+            <h1 class="page-title" id="current-page-title">SDK · Ringkasan</h1>
+            <div class="live-pill" title="Sistem Dashboard Kompetensi ASN Provinsi Sulawesi Barat Tahun 2027 (33 OPD)">
               <span class="live-dot"></span>
-              <span>30 OPD · 2027</span>
+              <span>SDK · 33 OPD · 2027</span>
             </div>
           </div>
 
           <div class="controls-group">
             <label class="sr-only" for="filter-opd">Filter OPD</label>
             <select id="filter-opd" class="pill-select" title="Filter berdasarkan OPD">
-              <option value="ALL">Semua OPD (30)</option>
+              <option value="ALL">Semua OPD (33)</option>
             </select>
 
             <label class="sr-only" for="filter-prio">Filter Prioritas</label>
@@ -109,13 +109,13 @@
         <section id="view-ringkasan" class="tab-view active">
           <div class="quick-bar" aria-label="Akses Cepat">
             <div class="quick-pills" id="quick-pills">
-              <button type="button" class="q-pill active" data-quick="all">Semua <span class="q-count tabular">349</span></button>
-              <button type="button" class="q-pill q-pill-down" data-quick="prio1">Prio 1 Mendesak <span class="q-count tabular">172</span></button>
-              <button type="button" class="q-pill q-pill-warn" data-quick="belum">Perlu Validasi <span class="q-count tabular">44</span></button>
-              <button type="button" class="q-pill" data-quick="digital">Kompetensi Digital <span class="q-count tabular">42</span></button>
+              <button type="button" class="q-pill active" data-quick="all">Semua <span class="q-count tabular">369</span></button>
+              <button type="button" class="q-pill q-pill-down" data-quick="prio1">Prio 1 Mendesak <span class="q-count tabular">199</span></button>
+              <button type="button" class="q-pill" data-quick="prio2">Prio 2 Penting <span class="q-count tabular">136</span></button>
+              <button type="button" class="q-pill" data-quick="digital">Kompetensi Digital <span class="q-count tabular">47</span></button>
             </div>
             <button type="button" id="btn-ask-malaqbi" class="q-pill q-pill-ai">
-              <span>✨ Tanya Malaqbi AI</span>
+              <span>✨ Tanya SIBANGKOM</span>
             </button>
           </div>
 
@@ -126,12 +126,12 @@
               <div class="card-head wrap-head">
                 <div class="card-title-group">
                   <h2 class="card-title">Kebutuhan per OPD</h2>
-                  <span class="card-badge" id="opd-chart-count">30 OPD</span>
+                  <span class="card-badge" id="opd-chart-count">33 OPD</span>
                 </div>
                 <div class="card-actions">
                   <div class="mini-seg">
                     <button class="mini-seg-btn active" data-opd-limit="15">Top 15</button>
-                    <button class="mini-seg-btn" data-opd-limit="30">Semua 30</button>
+                    <button class="mini-seg-btn" data-opd-limit="33">Semua 33</button>
                   </div>
                   <div class="legend-inline">
                     <span class="leg-item"><i class="dot dot-down"></i>P1</span>
@@ -170,7 +170,7 @@
             <div class="card col-7">
               <div class="card-head">
                 <div class="card-title-group">
-                  <h2 class="card-title">5 Klaster Gap Utama</h2>
+                  <h2 class="card-title">6 Klaster Gap Utama</h2>
                 </div>
                 <button id="btn-root-cause" class="pill-btn" title="Lihat 5 Akar Masalah Sistemik">Akar Masalah (5)</button>
               </div>
@@ -180,7 +180,7 @@
             <div class="card col-5">
               <div class="card-head">
                 <h2 class="card-title">Top Keyword Kompetensi</h2>
-                <span class="muted-label">Frekuensi di 349 item</span>
+                <span class="muted-label">Frekuensi di 369 item</span>
               </div>
               <div id="keyword-list" class="ranked-list"></div>
             </div>
@@ -193,7 +193,7 @@
             <div class="card-head wrap-head">
               <div class="card-title-group">
                 <h2 class="card-title">Matriks Prioritas Lintas OPD</h2>
-                <span class="card-badge">13 Tema × 30 OPD</span>
+                <span class="card-badge">14 Tema × 33 OPD</span>
               </div>
               <div class="legend-inline">
                 <span class="leg-item"><i class="hm-swatch hm-0"></i>0</span>
@@ -224,11 +224,9 @@
                     <option value="Teknis">Teknis</option>
                     <option value="Fungsional">Fungsional</option>
                     <option value="Manajerial">Manajerial</option>
-                    <option value="Teknis+Fungsional">Teknis+Fungsional</option>
-                    <option value="Lainnya">Lainnya</option>
-                    <option value="Campuran">Campuran</option>
+                    <option value="Teknis dan Fungsional">Teknis dan Fungsional</option>
                   </select>
-                  <span class="muted-label tabular" id="detail-shown-count">349 item</span>
+                  <span class="muted-label tabular" id="detail-shown-count">369 item</span>
                   <button id="btn-export-csv" class="pill-btn" title="Unduh data terfilter sebagai CSV">Ekspor CSV</button>
                 </div>
               </div>
@@ -273,7 +271,7 @@
             <div class="card col-5">
               <div class="card-head">
                 <div class="mini-seg">
-                  <button class="mini-seg-btn active" data-prog-tab="programs">10 Program Terpadu</button>
+                  <button class="mini-seg-btn active" data-prog-tab="programs">12 Program Terpadu</button>
                   <button class="mini-seg-btn" data-prog-tab="fondasi">5 Intervensi Fondasi</button>
                 </div>
               </div>
@@ -284,7 +282,7 @@
               <div class="card-head wrap-head">
                 <div class="card-title-group">
                   <h2 class="card-title">Matriks Rencana Aksi</h2>
-                  <span class="card-badge" id="renaksi-progress-badge">0 / 32 Selesai</span>
+                  <span class="card-badge" id="renaksi-progress-badge">0 / 21 Selesai</span>
                 </div>
                 <div class="controls-inline">
                   <div class="mini-seg">
@@ -364,19 +362,19 @@
     <!-- Friendly Toast Notification -->
     <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-    <!-- Malaqbi AI Assistant (bottom-right) -->
-    <button id="malaqbi-fab" class="malaqbi-fab" aria-expanded="false" aria-controls="malaqbi-panel" title="Tanya Malaqbi — Asisten AI HCDP Sulbar">
+    <!-- SIBANGKOM AI Assistant (bottom-right) -->
+    <button id="malaqbi-fab" class="malaqbi-fab" aria-expanded="false" aria-controls="malaqbi-panel" title="Tanya SIBANGKOM — Asisten AI SDK Sulbar">
       <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.5L18.5 9.4l-4.6 1.9L12 15.8l-1.9-4.5L5.5 9.4l4.6-1.9L12 3z"/><path d="M5 17l.9 2.1L8 20l-2.1.9L5 23l-.9-2.1L2 20l2.1-.9L5 17z"/><path d="M19 15l.7 1.6L21.3 17l-1.6.7L19 19.3l-.7-1.6L16.7 17l1.6-.7L19 15z"/></svg>
-      <span>Malaqbi</span>
+      <span>SIBANGKOM</span>
     </button>
 
-    <section id="malaqbi-panel" class="malaqbi-panel hidden" role="dialog" aria-label="Asisten AI Malaqbi">
+    <section id="malaqbi-panel" class="malaqbi-panel hidden" role="dialog" aria-label="Asisten AI SIBANGKOM">
       <div class="malaqbi-head">
         <div class="malaqbi-brand">
-          <span class="malaqbi-avatar">M</span>
+          <span class="malaqbi-avatar">S</span>
           <div>
-            <div class="malaqbi-name">Malaqbi</div>
-            <div class="malaqbi-sub">Asisten AI · HCDP Sulbar 2027</div>
+            <div class="malaqbi-name">SIBANGKOM</div>
+            <div class="malaqbi-sub">Asisten AI · SDK Sulbar 2027</div>
           </div>
         </div>
         <div class="malaqbi-head-actions">
@@ -401,12 +399,12 @@
 
       <div class="malaqbi-prompts" id="malaqbi-prompts">
         <button class="malaqbi-chip" data-prompt="OPD mana saja yang paling mendesak (Prio 1 terbanyak)?">OPD paling mendesak?</button>
-        <button class="malaqbi-chip" data-prompt="Ringkas 5 klaster gap kompetensi utama dan solusinya.">5 klaster gap</button>
+        <button class="malaqbi-chip" data-prompt="Ringkas 6 klaster gap kompetensi utama dan solusinya.">6 klaster gap</button>
         <button class="malaqbi-chip" data-prompt="Apa fokus utama Roadmap Q1 dan Q2 2027?">Roadmap Q1–Q2</button>
       </div>
 
       <form id="malaqbi-form" class="malaqbi-form">
-        <input id="malaqbi-input" type="text" placeholder="Tanya Malaqbi tentang data 30 OPD..." autocomplete="off" />
+        <input id="malaqbi-input" type="text" placeholder="Tanya SIBANGKOM tentang data 33 OPD..." autocomplete="off" />
         <button type="submit" id="malaqbi-send" class="malaqbi-send-btn" aria-label="Kirim">
           <svg class="icon-16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </button>
